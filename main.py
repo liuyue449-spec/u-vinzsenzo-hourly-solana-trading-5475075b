@@ -311,9 +311,11 @@ class Bot:
         elif (self.seq - FIRST_TRADE_SEQ) % REBALANCE_EVERY == 0:
             orders += [o for o in self.rebalance(self.target_weights())
                        if o["symbol"] not in sold]
-        # Guardrail insurance: the contest wants at least 8 trades.
-        # Late in a quiet run, trim the largest holding a little and
-        # let the next rebalance redeploy it, rather than sit idle.
+        # Guardrail insurance: the contest wants at least 8 trades
+        # and a max drawdown of 25% or less.  Late in a quiet run,
+        # trim the largest holding a little and let the next
+        # rebalance redeploy it, rather than sit idle below the
+        # minimum-trades bar.
         if self.seq >= 54 and self.orders_sent < 10 and self.positions:
             biggest = max(self.positions, key=self.position_value)
             if biggest not in sold:
